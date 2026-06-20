@@ -1,23 +1,35 @@
 # Cosmic Blink Applet
 
-A blink reminder applet for the COSMIC™ desktop. Sits in the panel and alerts you to blink every 20 minutes to protect your eyes.
+A native Rust applet for the COSMIC™ desktop environment that sits in your panel and alerts you to blink every 20 minutes to protect your eyes and reduce eye strain.
+
+## Prerequisites
+
+This applet requires **paplay** (provided by PulseAudio/PipeWire) on your host system to trigger the audio alert upon timer completion.
+
+## How it Works & Technical Details
+
+This project utilizes an Elm-style Model-View-Update (MVU) design pattern natively integrated with `libcosmic` and `iced`.
+
+* **Timer Duration**: Hardcoded to a single, recurring 20-minute countdown cycle.
+* **Notification Matrix**: Triggers standard D-Bus desktop notifications reading `"Time to Blink! Protect your eyes."` using the `notify-rust` crate.
+* **Audio Alerts**: Spawns a dedicated background thread to play the standard system alert sound (`message-new-instant.oga`) without blocking the main event loop or leaking zombie processes.
 
 ## Installation
 
-### Build from source
+A [justfile](./justfile) is included by default for the [casey/just](https://github.com/casey/just) command runner.
 
-Requires a [Rust toolchain][rustup], [just][just], and the standard COSMIC™ build dependencies (`pkg-config`, plus dev libraries for dbus, wayland, xkbcommon, etc. — the same packages needed to build any COSMIC™ applet).
-
-```sh
-just install        # system-wide (/usr), needs sudo
-just install-user   # user-local (~/.local), no root needed
-```
-
-Then add the applet to a panel in **Settings > Desktop > Panel**.
+* `just` builds the application with the default `just build-release` recipe
+* `just run` builds and runs the application
+* `just install` installs the project into the system (requires `sudo`)
+* `just install-user` installs the project to user-local directory (`~/.local`) without requiring root access
+* `just vendor` creates a vendored tarball
+* `just build-vendored` compiles with vendored dependencies from that tarball
+* `just check` runs clippy on the project to check for linter warnings
+* `just check-json` can be used by IDEs that support LSP
 
 ## Translators
 
-[Fluent][fluent] is used for localization of the software. Fluent's translation files are found in the [i18n directory](./i18n). New translations may copy the [English (en) localization](./i18n/en) of the project, rename `en` to the desired [ISO 639-1 language code][iso-codes], and then translations can be provided for each [message identifier][fluent-guide]. If no translation is necessary, the message may be omitted.
+[Fluent](https://projectfluent.org/) is used for localization of the software. Fluent's translation files are found in the [i18n directory](./i18n). New translations may copy the [English (en) localization](./i18n/en) of the project, rename `en` to the desired [ISO 639-1 language code](https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes), and then translations can be provided for each [message identifier](https://projectfluent.org/fluent/guide/hello.html). If no translation is necessary, the message may be omitted.
 
 ## Packaging
 
@@ -33,10 +45,4 @@ It is recommended to build a source tarball with the vendored dependencies, whic
 
 ## Developers
 
-Developers should install [rustup][rustup] and configure their editor to use [rust-analyzer][rust-analyzer].
-
-[fluent]: https://projectfluent.org/
-[fluent-guide]: https://projectfluent.org/fluent/guide/hello.html
-[iso-codes]: https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
-[rustup]: https://rustup.rs/
-[rust-analyzer]: https://rust-analyzer.github.io/
+Developers should install [rustup](https://rustup.rs/) and configure their editor to use [rust-analyzer](https://rust-analyzer.github.io/).
