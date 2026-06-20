@@ -1,6 +1,7 @@
 app-title = Cosmic Blink Applet
 idle = Zastaveno
-active = Aktivní
+focus = Čas na soustředění
+rest = Odpočinek očí
 start = Spustit
 pause = Pauza
 resume = Pokračovat

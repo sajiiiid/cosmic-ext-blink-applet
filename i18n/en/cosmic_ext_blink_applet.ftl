@@ -1,6 +1,7 @@
 app-title = Cosmic Blink Applet
 idle = Stopped
-active = Running
+focus = Focus Time
+rest = Rest Eyes
 start = Start
 pause = Pause
 resume = Resume

@@ -15,13 +15,15 @@ use cosmic::widget::{self, container};
 const EYE_SVG: &[u8] = include_bytes!("../resources/eye.svg");
 const PAUSE_SVG: &[u8] = include_bytes!("../resources/pause.svg");
 
-const TIMER_DURATION_SECS: u32 = 20 * 60;
+const FOCUS_DURATION_SECS: u32 = 20 * 60;
+const REST_DURATION_SECS: u32 = 20;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Phase {
     #[default]
     Idle,
-    Running,
+    Focus,
+    Rest,
 }
 
 #[derive(Default)]
@@ -49,24 +51,24 @@ pub enum Message {
 }
 
 impl AppModel {
-    fn start_timer(&mut self) {
-        self.phase = Phase::Running;
-        self.remaining_secs = TIMER_DURATION_SECS;
+    fn start_focus(&mut self) {
+        self.phase = Phase::Focus;
+        self.remaining_secs = FOCUS_DURATION_SECS;
         self.paused = false;
     }
 
     fn reset_timer(&mut self) {
         self.phase = Phase::Idle;
-        self.remaining_secs = TIMER_DURATION_SECS;
+        self.remaining_secs = FOCUS_DURATION_SECS;
         self.paused = false;
     }
 
     #[allow(clippy::cast_precision_loss)]
     fn progress(&self) -> f32 {
-        if self.phase == Phase::Running {
-            1.0 - (self.remaining_secs as f32 / TIMER_DURATION_SECS as f32)
-        } else {
-            0.0
+        match self.phase {
+            Phase::Focus => 1.0 - (self.remaining_secs as f32 / FOCUS_DURATION_SECS as f32),
+            Phase::Rest => 1.0 - (self.remaining_secs as f32 / REST_DURATION_SECS as f32),
+            Phase::Idle => 0.0,
         }
     }
 
@@ -87,16 +89,20 @@ impl AppModel {
     }
 
     fn display_secs(&self) -> u32 {
-        if self.phase == Phase::Idle {
-            TIMER_DURATION_SECS
-        } else {
-            self.remaining_secs
+        match self.phase {
+            Phase::Idle => FOCUS_DURATION_SECS,
+            Phase::Focus | Phase::Rest => self.remaining_secs,
         }
     }
 
     fn format_time(&self) -> String {
-        let mins = self.display_secs().div_ceil(60);
-        format!("{mins}m")
+        match self.phase {
+            Phase::Rest => format!("{}s", self.remaining_secs),
+            _ => {
+                let mins = self.display_secs().div_ceil(60);
+                format!("{mins}m")
+            }
+        }
     }
 
     fn format_time_full(&self) -> String {
@@ -106,7 +112,8 @@ impl AppModel {
 
     fn phase_color(&self) -> cosmic::iced::Color {
         match self.phase {
-            Phase::Running => cosmic::iced::Color::from_rgb(0.20, 0.60, 0.86),
+            Phase::Focus => cosmic::iced::Color::from_rgb(0.20, 0.60, 0.86), // Blue
+            Phase::Rest => cosmic::iced::Color::from_rgb(0.18, 0.80, 0.44),  // Green
             Phase::Idle => cosmic::iced::Color::from_rgba(1.0, 1.0, 1.0, 0.1),
         }
     }
@@ -236,8 +243,9 @@ impl cosmic::Application for AppModel {
 
     fn view_window(&self, _id: Id) -> Element<'_, Self::Message> {
         let phase_text = match self.phase {
-            Phase::Idle => "Blink Timer: Idle",
-            Phase::Running => "Blink Timer: Active",
+            Phase::Idle => fl!("idle"),
+            Phase::Focus => fl!("focus"),
+            Phase::Rest => fl!("rest"),
         };
 
         let timer_text = self.format_time_full();
@@ -257,6 +265,7 @@ impl cosmic::Application for AppModel {
             4.0,
         ));
 
+        // Timer display with colored background
         let timer_block = widget::container(
             widget::column()
                 .push(widget::text(phase_text).size(16))
@@ -311,27 +320,54 @@ impl cosmic::Application for AppModel {
                 if self.remaining_secs > 0 {
                     self.remaining_secs -= 1;
                 } else {
-                    let _ = notify_rust::Notification::new()
-                        .summary("Time to Blink!")
-                        .body("Protect your eyes.")
-                        .appname("cosmic-ext-blink-applet")
-                        .icon("com.github.sajiiiid.CosmicExtBlinkApplet")
-                        .hint(notify_rust::Hint::SoundName("message-new-instant".to_owned()))
-                        .show();
+                    match self.phase {
+                        Phase::Focus => {
+                            let _ = notify_rust::Notification::new()
+                                .summary("Rest Your Eyes!")
+                                .body("Look at something 20 feet away for 20 seconds.")
+                                .appname("cosmic-ext-blink-applet")
+                                .icon("com.github.sajiiiid.CosmicExtBlinkApplet")
+                                .hint(notify_rust::Hint::SoundName("message-new-instant".to_owned()))
+                                .show();
 
-                    std::thread::spawn(|| {
-                        if let Ok(mut child) = std::process::Command::new("paplay")
-                            .arg("/usr/share/sounds/freedesktop/stereo/message-new-instant.oga")
-                            .spawn()
-                        {
-                            let _ = child.wait();
+                            std::thread::spawn(|| {
+                                if let Ok(mut child) = std::process::Command::new("paplay")
+                                    .arg("/usr/share/sounds/freedesktop/stereo/message-new-instant.oga")
+                                    .spawn()
+                                {
+                                    let _ = child.wait();
+                                }
+                            });
+
+                            self.phase = Phase::Rest;
+                            self.remaining_secs = REST_DURATION_SECS;
                         }
-                    });
+                        Phase::Rest => {
+                            let _ = notify_rust::Notification::new()
+                                .summary("Focus Time!")
+                                .body("Back to focus. Protect your eyes.")
+                                .appname("cosmic-ext-blink-applet")
+                                .icon("com.github.sajiiiid.CosmicExtBlinkApplet")
+                                .hint(notify_rust::Hint::SoundName("message-new-instant".to_owned()))
+                                .show();
 
-                    self.remaining_secs = TIMER_DURATION_SECS;
+                            std::thread::spawn(|| {
+                                if let Ok(mut child) = std::process::Command::new("paplay")
+                                    .arg("/usr/share/sounds/freedesktop/stereo/message-new-instant.oga")
+                                    .spawn()
+                                {
+                                    let _ = child.wait();
+                                }
+                            });
+
+                            self.phase = Phase::Focus;
+                            self.remaining_secs = FOCUS_DURATION_SECS;
+                        }
+                        Phase::Idle => {}
+                    }
                 }
             }
-            Message::Start => self.start_timer(),
+            Message::Start => self.start_focus(),
             Message::Pause => {
                 self.paused = true;
             }
