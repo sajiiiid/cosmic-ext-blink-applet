@@ -14,6 +14,10 @@ This project utilizes an Elm-style Model-View-Update (MVU) design pattern native
 * **Notification Matrix**: Triggers standard D-Bus desktop notifications reading `"Time to Blink! Protect your eyes."` using the `notify-rust` crate.
 * **Audio Alerts**: Spawns a dedicated background thread to play the standard system alert sound (`message-new-instant.oga`) without blocking the main event loop or leaking zombie processes.
 
+> This project is created and maintained by sajiiiid ([@sajiiiid](https://github.com/sajiiiid)). It is not affiliated with or endorsed by System76.
+
+![Screenshot](screenshot.png)
+
 ## Installation
 
 A [justfile](./justfile) is included by default for the [casey/just](https://github.com/casey/just) command runner.
@@ -26,6 +30,14 @@ A [justfile](./justfile) is included by default for the [casey/just](https://git
 * `just build-vendored` compiles with vendored dependencies from that tarball
 * `just check` runs clippy on the project to check for linter warnings
 * `just check-json` can be used by IDEs that support LSP
+
+### NixOS
+
+NixOS users should use the [Flatpak package](https://github.com/pop-os/cosmic-flatpak/pull/116) for now.
+
+### Flatpak
+
+A [cosmic-flatpak package](https://github.com/pop-os/cosmic-flatpak/pull/116) is in review.
 
 ## Translators
 
@@ -45,4 +57,12 @@ It is recommended to build a source tarball with the vendored dependencies, whic
 
 ## Developers
 
-Developers should install [rustup](https://rustup.rs/) and configure their editor to use [rust-analyzer](https://rust-analyzer.github.io/).
+Developers should install [rustup][rustup] and configure their editor to use [rust-analyzer][rust-analyzer].
+
+[fluent]: https://projectfluent.org/
+[fluent-guide]: https://projectfluent.org/fluent/guide/hello.html
+[iso-codes]: https://en.wikipedia.org/wiki/List_of_ISO_639-1_codes
+[just]: https://github.com/casey/just
+[rustup]: https://rustup.rs/
+[rust-analyzer]: https://rust-analyzer.github.io/
+
