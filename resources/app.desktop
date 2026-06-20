@@ -1,0 +1,13 @@
+[Desktop Entry]
+Name=Cosmic Blink Applet
+Comment=A blink reminder applet for the COSMIC desktop
+Type=Application
+Icon=com.github.sajiiiid.CosmicExtBlinkApplet
+Exec=cosmic-ext-blink-applet
+Terminal=false
+StartupNotify=true
+Categories=COSMIC
+Keywords=COSMIC;blink;timer;eyes;health
+NoDisplay=true
+X-CosmicApplet=true
+X-CosmicHoverPopup=Auto
