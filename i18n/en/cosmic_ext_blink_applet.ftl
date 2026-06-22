@@ -1,0 +1,10 @@
+app-title = Cosmic Blink Applet
+idle = Stopped
+focus = Focus Time
+rest = Rest Eyes
+start = Start
+pause = Pause
+resume = Resume
+reset = Reset
+focus-mins = Focus (min)
+rest-secs = Rest (sec)

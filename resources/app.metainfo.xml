@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.github.sajiiiid.CosmicExtBlinkApplet</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-2.0</project_license>
+  <project_group>COSMIC</project_group>
+  <name>Cosmic Blink Applet</name>
+  <summary>A blink reminder applet for the COSMIC desktop</summary>
+
+  <developer id="com.github.sajiiiid">
+    <name>sajiiiid</name>
+  </developer>
+
+  <url type="homepage">https://github.com/sajiiiid/cosmic-ext-blink-applet</url>
+
+  <description>
+    <p>A blink reminder applet for the COSMIC desktop environment. Protect your eyes by receiving a reminder to blink every 20 minutes.</p>
+  </description>
+
+  <launchable type="desktop-id">com.github.sajiiiid.CosmicExtBlinkApplet.desktop</launchable>
+
+  <icon type="stock">com.github.sajiiiid.CosmicExtBlinkApplet</icon>
+
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/sajiiiid/cosmic-ext-blink-applet/main/screenshot.png</image>
+      <caption>Cosmic Blink Applet on the COSMIC panel</caption>
+    </screenshot>
+  </screenshots>
+
+  <provides>
+    <binary>cosmic-ext-blink-applet</binary>
+  </provides>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+    <control>touch</control>
+  </supports>
+
+  <categories>
+    <category>Utility</category>
+  </categories>
+
+  <keywords>
+    <keyword>COSMIC</keyword>
+    <keyword>blink</keyword>
+    <keyword>timer</keyword>
+    <keyword>eyes</keyword>
+    <keyword>health</keyword>
+  </keywords>
+
+  <content_rating type="oars-1.1" />
+
+</component>
