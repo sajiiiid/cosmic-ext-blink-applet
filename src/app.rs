@@ -8,7 +8,7 @@ use cosmic::Theme;
 use cosmic::cosmic_config::{self, CosmicConfigEntry};
 use cosmic::iced::futures::SinkExt;
 use cosmic::iced::{Alignment, Length, Limits, Subscription, window::Id};
-use cosmic::iced_winit::commands::popup::{destroy_popup, get_popup};
+use cosmic::iced::platform_specific::shell::wayland::commands::popup::{destroy_popup, get_popup};
 use cosmic::prelude::*;
 use cosmic::widget::{self, container};
 
@@ -88,12 +88,12 @@ impl AppModel {
     fn controls(&self) -> Element<'_, Message> {
         let controls = match (self.phase, self.paused) {
             (Phase::Idle, _) => {
-                widget::row().push(widget::button::suggested(fl!("start")).on_press(Message::Start))
+                widget::Row::new().push(widget::button::suggested(fl!("start")).on_press(Message::Start))
             }
-            (_, true) => widget::row()
+            (_, true) => widget::Row::new()
                 .push(widget::button::suggested(fl!("resume")).on_press(Message::Resume))
                 .push(widget::button::destructive(fl!("reset")).on_press(Message::Reset)),
-            (_, false) => widget::row()
+            (_, false) => widget::Row::new()
                 .push(widget::button::standard(fl!("pause")).on_press(Message::Pause))
                 .push(widget::button::destructive(fl!("reset")).on_press(Message::Reset)),
         };
@@ -109,12 +109,11 @@ impl AppModel {
     }
 
     fn format_time(&self) -> String {
-        match self.phase {
-            Phase::Rest => format!("{}s", self.remaining_secs),
-            _ => {
-                let mins = self.display_secs().div_ceil(60);
-                format!("{mins}m")
-            }
+        if self.phase == Phase::Rest {
+            format!("{}s", self.remaining_secs)
+        } else {
+            let mins = self.display_secs().div_ceil(60);
+            format!("{mins}m")
         }
     }
 
@@ -148,7 +147,7 @@ impl AppModel {
     }
 
     fn settings_section(&self) -> Element<'_, Message> {
-        widget::column()
+        widget::Column::new()
             .push(setting_row(
                 fl!("focus-mins"),
                 self.config.focus_mins,
@@ -186,7 +185,7 @@ fn setting_row<'a>(
     max: u32,
     on_change: fn(u32) -> Message,
 ) -> Element<'a, Message> {
-    widget::row()
+    widget::Row::new()
         .push(widget::text(label).width(Length::Fill))
         .push(widget::spin_button(
             format!("{value}"),
@@ -265,7 +264,7 @@ impl cosmic::Application for AppModel {
             cosmic::iced::Color::TRANSPARENT
         };
 
-        let mut row = widget::row().push(icon).align_y(Alignment::Center);
+        let mut row = widget::Row::new().push(icon).align_y(Alignment::Center);
         if active {
             row = row
                 .push(widget::text(self.format_time()).size(14.0))
@@ -317,6 +316,7 @@ impl cosmic::Application for AppModel {
 
         let timer_text = self.format_time_full();
         let progress = self.progress();
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
         let bar_width = (280.0 * progress) as u16;
 
         let progress_bar = widget::container(
@@ -334,7 +334,7 @@ impl cosmic::Application for AppModel {
 
         // Timer display with colored background
         let timer_block = widget::container(
-            widget::column()
+            widget::Column::new()
                 .push(widget::text(phase_text).size(16))
                 .push(widget::text(timer_text).size(36))
                 .spacing(6)
@@ -345,7 +345,7 @@ impl cosmic::Application for AppModel {
         .align_x(Alignment::Center)
         .style(colored_bg(self.phase_color_muted(), 12.0));
 
-        let content = widget::column()
+        let content = widget::Column::new()
             .push(timer_block)
             .push(progress_bar)
             .push(self.controls())
